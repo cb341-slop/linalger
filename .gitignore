@@ -173,3 +173,31 @@ dist
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# Bun
+node_modules/
+bun.lockb
+
+# Development files
+*.log
+.DS_Store
+.env
+.env.local
+
+# Python testing files
+__pycache__/
+*.pyc
+test_selenium.py
+
+# Build artifacts
+dist/
+build/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
