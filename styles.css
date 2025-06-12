@@ -1,6 +1,7 @@
 body {
     font-family: Arial, sans-serif;
     padding: 20px;
+    background: #f5f5f5;
 }
 
 .container {
@@ -10,62 +11,126 @@ body {
 
 h1 {
     text-align: center;
+    color: #333;
+    margin-bottom: 30px;
 }
 
-.matrix-container {
+.problem-section {
+    background: white;
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.question {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.question h2 {
+    color: #2c3e50;
+    margin: 0 0 10px 0;
+    font-size: 1.5rem;
+}
+
+.question p {
+    color: #555;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.equation {
+    margin: 30px 0;
+}
+
+.matrix-equation {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 20px;
-    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.matrix-term {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.matrix-label {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #2c3e50;
 }
 
 .matrix-display {
-    padding: 10px;
+    padding: 15px;
     background: #f9f9f9;
     border: 1px solid #ddd;
+    border-radius: 4px;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .matrix {
     display: inline-block;
+    border: 2px solid #333;
+    border-radius: 4px;
+    padding: 10px;
+    background: white;
 }
 
 .matrix-row {
     display: flex;
+    gap: 2px;
+    margin: 2px 0;
 }
 
 .matrix-cell {
     width: 50px;
-    height: 30px;
+    height: 35px;
     text-align: center;
     border: 1px solid #ccc;
-    margin: 1px;
+    border-radius: 3px;
+    font-size: 1rem;
+    font-weight: 500;
 }
 
 .matrix-cell:focus {
     outline: 2px solid #007cba;
+    border-color: #007cba;
 }
 
 .matrix-cell.correct {
     background: #d4edda;
     border-color: #28a745;
+    color: #155724;
 }
 
 .matrix-cell.incorrect {
     background: #f8d7da;
     border-color: #dc3545;
+    color: #721c24;
 }
 
 .operator {
-    font-size: 24px;
+    font-size: 2rem;
     font-weight: bold;
+    color: #2c3e50;
+    align-self: center;
 }
 
 .feedback {
     text-align: center;
-    padding: 10px;
+    padding: 15px;
     margin: 20px 0;
-    border-radius: 4px;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 600;
     display: none;
 }
 
@@ -83,9 +148,36 @@ h1 {
 
 .instructions {
     text-align: center;
-    margin-top: 20px;
-    padding: 15px;
-    background: #f8f9fa;
+    padding: 20px;
+    background: #e9ecef;
     border: 1px solid #dee2e6;
-    border-radius: 4px;
+    border-radius: 6px;
+    color: #495057;
+}
+
+.instructions p {
+    margin: 8px 0;
+    font-size: 1rem;
+}
+
+.instructions strong {
+    color: #007cba;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .matrix-equation {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .operator {
+        font-size: 1.5rem;
+    }
+    
+    .matrix-cell {
+        width: 40px;
+        height: 30px;
+        font-size: 0.9rem;
+    }
 } 

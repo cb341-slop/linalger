@@ -26,21 +26,31 @@
         <h1>Matrix Multiplication Practice</h1>
         
         <div class="problem-section">
-            <div class="matrix-container">
-                <div class="matrix-wrapper">
-                    <div id="matrixA" class="matrix-display"></div>
-                </div>
-                
-                <div class="operator">×</div>
-                
-                <div class="matrix-wrapper">
-                    <div id="matrixB" class="matrix-display"></div>
-                </div>
-                
-                <div class="operator">=</div>
-                
-                <div class="matrix-wrapper">
-                    <div id="resultMatrix" class="matrix"></div>
+            <div class="question">
+                <h2 id="questionNumber">Question:</h2>
+                <p>What is the product of the following two matrices?</p>
+            </div>
+            
+            <div class="equation">
+                <div class="matrix-equation">
+                    <div class="matrix-term">
+                        <div class="matrix-label">A</div>
+                        <div id="matrixA" class="matrix-display"></div>
+                    </div>
+                    
+                    <div class="operator">×</div>
+                    
+                    <div class="matrix-term">
+                        <div class="matrix-label">B</div>
+                        <div id="matrixB" class="matrix-display"></div>
+                    </div>
+                    
+                    <div class="operator">=</div>
+                    
+                    <div class="matrix-term">
+                        <div class="matrix-label">C</div>
+                        <div id="resultMatrix" class="matrix"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -48,7 +58,7 @@
         <div class="feedback" id="feedback"></div>
         
         <div class="instructions">
-            <p>Fill in the result matrix. Press <strong>Enter</strong> when done to check your answer automatically.</p>
+            <p>Fill in matrix <strong>C</strong>. Press <strong>Enter</strong> when done to check your answer automatically.</p>
             <p>Press <strong>Space</strong> to generate a new problem.</p>
         </div>
     </div>

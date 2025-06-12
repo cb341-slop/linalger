@@ -8,6 +8,7 @@ class MatrixMultiplicationPractice {
         this.bRows = 0;
         this.bCols = 0;
         this.allFieldsFilled = false;
+        this.questionNumber = 1;
         
         console.log('🚀 Initializing MatrixMultiplicationPractice');
         this.initializeEventListeners();
@@ -60,6 +61,9 @@ class MatrixMultiplicationPractice {
 
     generateNewProblem() {
         console.log('🎲 Generating new problem...');
+        
+        // Update question number
+        document.getElementById('questionNumber').textContent = `Question ${this.questionNumber}:`;
         
         // Generate compatible matrix dimensions
         this.aRows = this.generateRandomSize();
@@ -338,7 +342,9 @@ class MatrixMultiplicationPractice {
         if (hasEmpty) {
             this.showFeedback('Please fill in all cells.', 'error');
         } else if (isCorrect) {
-            this.showFeedback('🎉 Correct! Press Space for a new problem.', 'success');
+            this.showFeedback('🎉 Correct! Press Space for the next question.', 'success');
+            // Increment question number for next problem
+            this.questionNumber++;
         } else {
             this.showFeedback('Some answers are incorrect. Try again!', 'error');
         }
