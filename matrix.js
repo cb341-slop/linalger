@@ -1,3 +1,10 @@
+import {
+    generateRandomSize as randSize,
+    generateRandomMatrix as randMatrix,
+    multiplyMatrices as mulMatrices,
+    matrixToLatex as toLatex,
+} from './matrix-utils.js';
+
 class MatrixMultiplicationPractice {
     constructor() {
         this.matrixA = [];
@@ -27,36 +34,19 @@ class MatrixMultiplicationPractice {
     }
 
     generateRandomSize() {
-        return Math.floor(Math.random() * 4) + 1; // 1-4
+        return randSize();
     }
 
     generateRandomMatrix(rows, cols) {
-        const matrix = [];
-        for (let i = 0; i < rows; i++) {
-            matrix[i] = [];
-            for (let j = 0; j < cols; j++) {
-                matrix[i][j] = Math.floor(Math.random() * 10); // 0-9
-            }
-        }
-        return matrix;
+        return randMatrix(rows, cols);
     }
 
     multiplyMatrices(a, b) {
-        const result = [];
-        const aRows = a.length;
-        const aCols = a[0].length;
-        const bCols = b[0].length;
+        return mulMatrices(a, b);
+    }
 
-        for (let i = 0; i < aRows; i++) {
-            result[i] = [];
-            for (let j = 0; j < bCols; j++) {
-                result[i][j] = 0;
-                for (let k = 0; k < aCols; k++) {
-                    result[i][j] += a[i][k] * b[k][j];
-                }
-            }
-        }
-        return result;
+    matrixToLatex(matrix) {
+        return toLatex(matrix);
     }
 
     generateNewProblem() {
@@ -96,23 +86,6 @@ class MatrixMultiplicationPractice {
         this.allFieldsFilled = false;
         
         console.log('✅ Problem generation complete');
-    }
-
-    matrixToLatex(matrix) {
-        let latex = '$$\\begin{bmatrix}';
-        matrix.forEach((row, rowIndex) => {
-            row.forEach((value, colIndex) => {
-                latex += value;
-                if (colIndex < row.length - 1) {
-                    latex += ' & ';
-                }
-            });
-            if (rowIndex < matrix.length - 1) {
-                latex += ' \\\\ ';
-            }
-        });
-        latex += '\\end{bmatrix}$$';
-        return latex;
     }
 
     renderMatrixLatex(containerId, matrix) {
