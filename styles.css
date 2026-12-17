@@ -1,183 +1,166 @@
+:root {
+    color-scheme: light dark;
+    font-family: ui-monospace, monospace;
+    line-height: 1.5;
+    background: Canvas;
+    color: CanvasText;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    padding: 20px;
-    background: #f5f5f5;
-}
-
-.container {
-    max-width: 1000px;
-    margin: 0 auto;
-}
-
-h1 {
-    text-align: center;
-    color: #333;
-    margin-bottom: 30px;
-}
-
-.problem-section {
-    background: white;
-    border-radius: 8px;
-    padding: 30px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    margin-bottom: 20px;
-}
-
-.question {
-    text-align: center;
-    margin-bottom: 30px;
-}
-
-.question h2 {
-    color: #2c3e50;
-    margin: 0 0 10px 0;
-    font-size: 1.5rem;
-}
-
-.question p {
-    color: #555;
-    font-size: 1.1rem;
     margin: 0;
 }
 
-.equation {
-    margin: 30px 0;
+main {
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding: 1.25rem;
 }
 
-.matrix-equation {
-    display: flex;
-    justify-content: center;
+h1 {
+    font-size: 1.5rem;
+    margin-block: 0 1rem;
+}
+
+select, button, input {
+    font: inherit;
+}
+
+select {
+    max-inline-size: 100%;
+}
+
+button {
+    padding: .3em .65em;
+}
+
+.equation-scroll {
+    overflow-x: auto;
+    margin-block: 1rem;
+    border-block: 1px solid GrayText;
+}
+
+.equation-line {
+    box-sizing: border-box;
+    min-block-size: 12.5rem;
+    display: grid;
+    grid-template-columns: minmax(max-content, 1.8fr) max-content minmax(max-content, 1fr);
     align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
+    gap: .75rem;
+    padding: .75rem .4rem;
 }
 
-.matrix-term {
+#equation {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 10px;
+    justify-self: end;
 }
 
-.matrix-label {
+#equation, .equals {
     font-size: 1.2rem;
-    font-weight: bold;
-    color: #2c3e50;
 }
 
-.matrix-display {
-    padding: 15px;
-    background: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    min-height: 80px;
+#equation > svg {
+    display: block;
+}
+
+#answer {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-self: start;
+    gap: .4rem;
 }
 
-.matrix {
-    display: inline-block;
-    border: 2px solid #333;
-    border-radius: 4px;
-    padding: 10px;
-    background: white;
+.answer-grid {
+    display: grid;
+    gap: .35rem;
+    padding: .2rem 0;
 }
 
-.matrix-row {
+.matrix-answer::before, .matrix-answer::after {
+    content: "";
+    align-self: stretch;
+    inline-size: .55rem;
+    border: solid currentColor;
+    border-width: 0 0 0 2px;
+    border-radius: 50% 0 0 50%;
+}
+
+.matrix-answer::after {
+    transform: scaleX(-1);
+}
+
+.root-answer .answer-grid {
     display: flex;
-    gap: 2px;
-    margin: 2px 0;
+    align-items: center;
 }
 
-.matrix-cell {
-    width: 50px;
-    height: 35px;
+.root-answer::before, .root-answer::after {
+    font-size: 1.5rem;
+}
+
+.root-answer::before {
+    content: "{" / "";
+}
+
+.root-answer::after {
+    content: "}" / "";
+}
+
+.answer-grid input {
+    box-sizing: border-box;
+    inline-size: 4rem;
+    min-block-size: 2.25rem;
     text-align: center;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-    font-size: 1rem;
-    font-weight: 500;
+    border: 1px solid GrayText;
+    border-radius: 0;
 }
 
-.matrix-cell:focus {
-    outline: 2px solid #007cba;
-    border-color: #007cba;
+.complex-answer input {
+    inline-size: clamp(4.75rem, 25vw, 7rem);
 }
 
-.matrix-cell.correct {
-    background: #d4edda;
-    border-color: #28a745;
-    color: #155724;
+:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
 }
 
-.matrix-cell.incorrect {
-    background: #f8d7da;
-    border-color: #dc3545;
-    color: #721c24;
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
 }
 
-.operator {
-    font-size: 2rem;
-    font-weight: bold;
-    color: #2c3e50;
-    align-self: center;
+.hint, #feedback {
+    font-size: .875rem;
 }
 
-.feedback {
+#format {
+    min-block-size: 1.5em;
     text-align: center;
-    padding: 15px;
-    margin: 20px 0;
-    border-radius: 6px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    display: none;
+    margin-block: .25rem 1rem;
 }
 
-.feedback.success {
-    background: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-}
-
-.feedback.error {
-    background: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-}
-
-.instructions {
-    text-align: center;
-    padding: 20px;
-    background: #e9ecef;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
-    color: #495057;
-}
-
-.instructions p {
-    margin: 8px 0;
-    font-size: 1rem;
-}
-
-.instructions strong {
-    color: #007cba;
-    font-weight: 700;
-}
-
-@media (max-width: 768px) {
-    .matrix-equation {
-        flex-direction: column;
-        gap: 15px;
+@media (max-width: 24rem) {
+    main {
+        padding-inline: .75rem;
     }
-    
-    .operator {
-        font-size: 1.5rem;
+
+    #format {
+        min-block-size: 3em;
     }
-    
-    .matrix-cell {
-        width: 40px;
-        height: 30px;
-        font-size: 0.9rem;
-    }
-} 
+}
+
+#feedback {
+    min-block-size: 1.5em;
+    margin-block: .5rem;
+}
+
+input[aria-invalid="true"] {
+    border-color: light-dark(#a32126, #ff969b);
+    background: light-dark(#fff0f0, #4b2024);
+}
+
+input.correct {
+    border-color: light-dark(#246439, #89d6a0);
+    background: light-dark(#eaf8ee, #173c28);
+}

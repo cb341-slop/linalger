@@ -1,132 +1,54 @@
-# Matrix Multiplication Practice
+# Linalger
 
-A web-based application for practicing matrix multiplication with random matrices of varying sizes (1×1 to 4×4).
+Linalger is a browser-based practice tool for matrix multiplication and complex arithmetic.
 
-## 🎮 Live Demo
+## Exercises
 
-Visit the live application: **[Matrix Multiplication Practice](https://yourusername.github.io/linalger)**
+| Exercise | What to enter |
+| --- | --- |
+| Real matrix multiplication | The row-by-column product of two compatible matrices, up to 4 × 4 |
+| Complex matrix multiplication | The row-by-column product of two compatible complex matrices, up to 3 × 3 |
+| Conjugate transpose | The transpose with the sign of each imaginary part reversed |
+| Complex addition, subtraction, and multiplication | A single result in `a+bi` form |
+| Complex square roots | Both roots in `a+bi` form, in either order. Problems use integer real and imaginary parts. |
 
-*(Replace `yourusername` with your GitHub username after deployment)*
+The first answer field receives focus when you open the page. Enter complex values like `2-3i`, `i`, or `-4`.
 
-## ✨ Features
+| Key | Action |
+| --- | --- |
+| **Tab** | Move to the next answer field. Use **Shift+Tab** to move back. |
+| **Enter** | Check the answer. Once it’s correct, press **Enter** again for the next problem. |
+| **Space** | Skip to a new problem from an answer field. |
 
-- **Random Matrix Generation**: Generates two compatible random matrices for multiplication
-- **Professional Math Format**: Displays problems as "Question X: What is the product of the following two matrices?"
-- **LaTeX Rendering**: Beautiful mathematical notation using MathJax
-- **Smart Tab Navigation**: Tab key moves to the next logical cell (next column or next row)
-- **Keyboard Navigation**: Arrow keys, Enter, and Tab for easy navigation
-- **Input Validation**: Only accepts numeric values
-- **Automatic Answer Checking**: Check your work when all fields are filled
-- **Progressive Questions**: Question numbers increment with each correct answer
-- **Visual Feedback**: Correct answers highlighted in green, incorrect in red
-- **Responsive Design**: Works on desktop and mobile devices
+You can also use **Check answer** and **New problem**. On narrow screens, scroll the equation horizontally to reach the answer matrix.
 
-## 🚀 GitHub Pages Deployment
+## Setup
 
-This application is configured for automatic deployment to GitHub Pages.
+Clone the repository, then open [index.html](index.html) in a browser. The app uses plain HTML, CSS, and JavaScript. MathJax renders TeX when its CDN is reachable, and native MathML renders equations offline.
 
-### Quick Setup:
-
-1. **Fork or clone this repository**
-2. **Enable GitHub Pages**:
-   - Go to your repository settings
-   - Navigate to "Pages" section
-   - Set source to "GitHub Actions"
-3. **Push to main branch** - deployment happens automatically!
-
-### Manual Deployment Steps:
-
-1. **Create a new repository** on GitHub
-2. **Clone and push your code**:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/yourusername/linalger.git
-   git push -u origin main
-   ```
-3. **Enable GitHub Pages**:
-   - Repository Settings → Pages
-   - Source: "GitHub Actions"
-4. **Access your app** at: `https://yourusername.github.io/linalger`
-
-## 🎯 How to Use
-
-1. **View the Problem**: Each question shows two matrices A and B in mathematical notation
-2. **Fill Matrix C**: Enter the result of A × B in the input fields
-3. **Navigate Efficiently**: 
-   - Use **Tab** to move to the next cell (wraps to next row)
-   - Use **Shift+Tab** to move to the previous cell
-   - Use **Arrow keys** to move in specific directions
-   - Use **Enter** to move to the next cell (same as Tab)
-4. **Automatic Checking**: When all fields are filled, the answer is checked automatically
-5. **Next Question**: Press **Space** to generate a new problem
-
-## 🔧 Local Development
-
-For local development with Bun:
-
-```bash
-# Install Bun (if not already installed)
-curl -fsSL https://bun.sh/install | bash
-
-# Run development server
-bun run serve
-
-# Open http://localhost:3000
+```sh
+git clone https://github.com/cb341-slop/linalger.git
+cd linalger
 ```
 
-For simple local testing, just open `index.html` in your browser.
+To serve the checkout over HTTP locally, run the following with Python 3 and open [localhost:8000](http://localhost:8000).
 
-## 📱 Navigation Example
-
-For a 3×2 result matrix:
-```
-[1] [2]
-[3] [4] 
-[5] [6]
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-- From cell 2: Tab moves to cell 3 (next row, first column)
-- From cell 4: Tab moves to cell 5 (next row, first column)  
-- From cell 6: Tab does nothing (last cell)
+## Development
 
-This makes it super easy to fill in matrices row by row!
+- [index.html](index.html) contains the exercise selector and practice form.
+- [matrix.js](matrix.js) generates exercises, parses and grades answers, renders notation, and handles keyboard controls.
+- [styles.css](styles.css) controls layout and answer feedback.
 
-## 🛠️ Technology Stack
+Run `node --check matrix.js` to check JavaScript syntax. For a browser smoke test, submit a rectangular matrix product, enter square roots in reverse order, and confirm that a second **Enter** advances after a correct answer. Reload with the MathJax request blocked to check native MathML rendering.
 
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Math Rendering**: MathJax 3.x
-- **Deployment**: GitHub Pages with GitHub Actions
-- **Local Development**: Bun runtime (optional)
+## Deployment
 
-## 📄 File Structure
+[The GitHub Pages site](https://cb341-slop.github.io/linalger/) serves the published version. The [deployment workflow](.github/workflows/deploy.yml) publishes the repository’s static files on pushes to `main` when Pages uses GitHub Actions. For a fork, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-```
-linalger/
-├── index.html          # Main application page
-├── styles.css          # Application styles
-├── matrix.js           # Core functionality
-├── README.md           # This file
-├── .gitignore         # Git ignore rules
-└── .github/
-    └── workflows/
-        └── deploy.yml  # GitHub Pages deployment
-```
+## License
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test locally
-5. Submit a pull request
-
-## 📝 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-**Happy matrix multiplying! 🔢✨**
+[MIT](LICENSE)

@@ -1,68 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matrix Multiplication Practice</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Linear Algebra Practice</title>
+    <link rel="icon" href="favicon.png" type="image/png">
     <link rel="stylesheet" href="styles.css">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     <script>
         window.MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            },
-            startup: {
-                ready: () => {
-                    console.log('MathJax is loaded and ready.');
-                    MathJax.startup.defaultReady();
-                }
-            }
+            startup: { typeset: false },
+            svg: { fontCache: 'local' }
         };
     </script>
+    <script id="mathjax" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+    <script src="matrix.js" defer></script>
 </head>
 <body>
-    <div class="container">
-        <h1>Matrix Multiplication Practice</h1>
-        
-        <div class="problem-section">
-            <div class="question">
-                <h2 id="questionNumber">Question:</h2>
-                <p>What is the product of the following two matrices?</p>
-            </div>
-            
-            <div class="equation">
-                <div class="matrix-equation">
-                    <div class="matrix-term">
-                        <div class="matrix-label">A</div>
-                        <div id="matrixA" class="matrix-display"></div>
-                    </div>
-                    
-                    <div class="operator">×</div>
-                    
-                    <div class="matrix-term">
-                        <div class="matrix-label">B</div>
-                        <div id="matrixB" class="matrix-display"></div>
-                    </div>
-                    
-                    <div class="operator">=</div>
-                    
-                    <div class="matrix-term">
-                        <div class="matrix-label">C</div>
-                        <div id="resultMatrix" class="matrix"></div>
-                    </div>
+    <main>
+        <h1>Linear Algebra Practice</h1>
+        <label for="exercise">Exercise</label>
+        <select id="exercise">
+            <optgroup label="Matrices">
+                <option value="real-matrix">Real matrix multiplication</option>
+                <option value="complex-matrix">Complex matrix multiplication</option>
+                <option value="adjoint">Conjugate transpose</option>
+            </optgroup>
+            <optgroup label="Complex numbers">
+                <option value="addition">Complex addition</option>
+                <option value="subtraction">Complex subtraction</option>
+                <option value="multiplication">Complex multiplication</option>
+                <option value="roots">Complex square roots</option>
+            </optgroup>
+        </select>
+
+        <form id="practice">
+            <div id="problem" class="equation-scroll" role="region" aria-label="Problem and answer" tabindex="0">
+                <div class="equation-line">
+                    <div id="equation"></div>
+                    <math class="equals" aria-label="equals"><mo>=</mo></math>
+                    <div id="answer" role="group" aria-label="Answer"></div>
                 </div>
             </div>
-        </div>
-
-        <div class="feedback" id="feedback"></div>
-        
-        <div class="instructions">
-            <p>Fill in matrix <strong>C</strong>. Press <strong>Enter</strong> when done to check your answer automatically.</p>
-            <p>Press <strong>Space</strong> to generate a new problem.</p>
-        </div>
-    </div>
-
-    <script src="matrix.js"></script>
+            <p id="format" class="hint"></p>
+            <div class="actions">
+                <button type="submit">Check answer</button>
+                <button id="next" type="button">New problem</button>
+            </div>
+            <p id="feedback" role="status"></p>
+        </form>
+        <p class="hint"><kbd>Tab</kbd> moves between fields. <kbd>Enter</kbd> checks and advances after a correct answer. <kbd>Space</kbd> skips to a new problem.</p>
+    </main>
 </body>
-</html> 
+</html>

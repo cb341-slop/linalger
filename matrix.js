@@ -1,371 +1,327 @@
-class MatrixMultiplicationPractice {
-    constructor() {
-        this.matrixA = [];
-        this.matrixB = [];
-        this.correctResult = [];
-        this.aRows = 0;
-        this.aCols = 0;
-        this.bRows = 0;
-        this.bCols = 0;
-        this.allFieldsFilled = false;
-        this.questionNumber = 1;
-        
-        console.log('🚀 Initializing MatrixMultiplicationPractice');
-        this.initializeEventListeners();
-        this.generateNewProblem();
+'use strict';
+
+const exercise = document.getElementById('exercise');
+const problem = document.getElementById('problem');
+const equation = document.getElementById('equation');
+const answer = document.getElementById('answer');
+const form = document.getElementById('practice');
+const format = document.getElementById('format');
+const feedback = document.getElementById('feedback');
+
+let currentProblem;
+let mathJax;
+let solved = false;
+
+function randomInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+// A number is represented by its real and imaginary parts, including real entries.
+function randomNumber(complex) {
+    return complex ? [randomInt(-3, 3), randomInt(-3, 3)] : [randomInt(-5, 5), 0];
+}
+
+function randomMatrix(rows, columns, complex) {
+    const matrix = Array.from({ length: rows }, () =>
+        Array.from({ length: columns }, () => randomNumber(complex))
+    );
+
+    if (complex && matrix.every(row => row.every(([, imaginary]) => imaginary === 0))) {
+        matrix[0][0][1] = 1;
+    }
+    return matrix;
+}
+
+function add([a, b], [c, d]) {
+    return [a + c, b + d];
+}
+
+function subtract([a, b], [c, d]) {
+    return [a - c, b - d];
+}
+
+function multiply([a, b], [c, d]) {
+    return [a * c - b * d, a * d + b * c];
+}
+
+function conjugate([real, imaginary]) {
+    return [real, -imaginary];
+}
+
+function multiplyMatrices(left, right) {
+    return left.map(row => right[0].map((_, column) =>
+        row.reduce((sum, entry, k) => add(sum, multiply(entry, right[k][column])), [0, 0])
+    ));
+}
+
+function conjugateTranspose(matrix) {
+    return matrix[0].map((_, column) => matrix.map(row => conjugate(row[column])));
+}
+
+function formatNumber([real, imaginary]) {
+    if (imaginary === 0) return String(real);
+
+    const magnitude = Math.abs(imaginary);
+    const sign = imaginary < 0 ? '-' : real === 0 ? '' : '+';
+    return (real === 0 ? '' : real) + sign + (magnitude === 1 ? '' : magnitude) + 'i';
+}
+
+function parseNumber(input, complex) {
+    const value = input.trim().replace(/−/g, '-').replace(/\s*([+-])\s*/g, '$1');
+    if (/^[+-]?\d+$/.test(value)) return [Number(value), 0];
+    if (!complex) return null;
+
+    const parts = /^(?:([+-]?\d+)([+-]\d*)|([+-]?\d*))i$/i.exec(value);
+    if (!parts) return null;
+
+    const [, real, signedCoefficient, pureImaginary] = parts;
+    const coefficient = signedCoefficient ?? pureImaginary;
+    const imaginary = coefficient === '' || coefficient === '+' ? 1 :
+        coefficient === '-' ? -1 : Number(coefficient);
+    return [Number(real ?? 0), imaginary];
+}
+
+function numberNotation(value) {
+    const tex = formatNumber(value);
+    const mathml = tex.match(/\d+|[i+-]/g).map(token => {
+        if (token === 'i') return '<mi>i</mi>';
+        if (token === '-') return '<mo>−</mo>';
+        if (token === '+') return '<mo>+</mo>';
+        return '<mn>' + token + '</mn>';
+    }).join('');
+    const label = tex.replaceAll('+', ' plus ').replaceAll('-', ' minus ').trim();
+    return { tex, mathml, label };
+}
+
+function matrixNotation(matrix) {
+    const rows = matrix.map(row => row.map(numberNotation));
+    const tex = rows.map(row => row.map(cell => cell.tex).join(' & ')).join(' \\\\ ');
+    const mathml = rows.map(row => '<mtr>' + row.map(cell => '<mtd>' + cell.mathml + '</mtd>').join('') + '</mtr>').join('');
+    return {
+        tex: '\\begin{pmatrix}' + tex + '\\end{pmatrix}',
+        mathml: '<mrow><mo>(</mo><mtable>' + mathml + '</mtable><mo>)</mo></mrow>',
+        label: 'Matrix. ' + rows.map((row, index) => 'Row ' + (index + 1) + ', ' + row.map(cell => cell.label).join(', ')).join('. ')
+    };
+}
+
+function parenthesize({ tex, mathml, label }) {
+    return { tex: '(' + tex + ')', mathml: '<mrow><mo>(</mo>' + mathml + '<mo>)</mo></mrow>', label };
+}
+
+function binaryNotation(left, right, operator) {
+    const texOperator = { '×': '\\times', '−': '-', '+': '+' }[operator];
+    const spokenOperator = { '×': 'times', '−': 'minus', '+': 'plus' }[operator];
+    return {
+        tex: left.tex + ' ' + texOperator + ' ' + right.tex,
+        mathml: left.mathml + '<mo>' + operator + '</mo>' + right.mathml,
+        label: left.label + '. ' + spokenOperator + '. ' + right.label
+    };
+}
+
+const scalarOperations = {
+    addition: { apply: add, operator: '+' },
+    subtraction: { apply: subtract, operator: '−' },
+    multiplication: { apply: multiply, operator: '×' }
+};
+
+function createProblem(mode) {
+    if (mode === 'adjoint') {
+        const rows = randomInt(2, 3);
+        const matrix = randomMatrix(rows, 5 - rows, true);
+        const operand = matrixNotation(matrix);
+        return {
+            notation: {
+                tex: operand.tex + '^{*}',
+                mathml: '<msup>' + operand.mathml + '<mo>*</mo></msup>',
+                label: 'Conjugate transpose of ' + operand.label
+            },
+            result: conjugateTranspose(matrix),
+            matrix: true,
+            complex: true
+        };
     }
 
-    initializeEventListeners() {
-        // Global keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' && !e.target.matches('input')) {
-                e.preventDefault();
-                this.generateNewProblem();
-            }
-        });
-        console.log('✅ Event listeners initialized');
+    if (mode === 'real-matrix' || mode === 'complex-matrix') {
+        const complex = mode === 'complex-matrix';
+        const maxSize = complex ? 3 : 4;
+        const shared = randomInt(1, maxSize);
+        const left = randomMatrix(randomInt(1, maxSize), shared, complex);
+        const right = randomMatrix(shared, randomInt(1, maxSize), complex);
+        return {
+            notation: binaryNotation(matrixNotation(left), matrixNotation(right), '×'),
+            result: multiplyMatrices(left, right),
+            matrix: true,
+            complex
+        };
     }
 
-    generateRandomSize() {
-        return Math.floor(Math.random() * 4) + 1; // 1-4
+    if (mode === 'roots') {
+        const root = randomNumber(true);
+        if (root[0] === 0 && root[1] === 0) root[0] = 1;
+        const square = numberNotation(multiply(root, root));
+        return {
+            notation: {
+                tex: '\\{z \\in \\mathbb{C} : z^2 = ' + square.tex + '\\}',
+                mathml: '<mo>{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><msup><mi>z</mi><mn>2</mn></msup><mo>=</mo>' + square.mathml + '<mo>}</mo>',
+                label: 'The set of complex numbers z where z squared equals ' + square.label
+            },
+            result: [[root, subtract([0, 0], root)]],
+            roots: true,
+            complex: true
+        };
     }
 
-    generateRandomMatrix(rows, cols) {
-        const matrix = [];
-        for (let i = 0; i < rows; i++) {
-            matrix[i] = [];
-            for (let j = 0; j < cols; j++) {
-                matrix[i][j] = Math.floor(Math.random() * 10); // 0-9
-            }
-        }
-        return matrix;
-    }
+    const left = randomNumber(true);
+    const right = randomNumber(true);
+    if (left[1] === 0 && right[1] === 0) right[1] = 1;
+    const { apply, operator } = scalarOperations[mode];
+    return {
+        notation: binaryNotation(parenthesize(numberNotation(left)), parenthesize(numberNotation(right)), operator),
+        result: [[apply(left, right)]],
+        complex: true
+    };
+}
 
-    multiplyMatrices(a, b) {
-        const result = [];
-        const aRows = a.length;
-        const aCols = a[0].length;
-        const bCols = b[0].length;
+function renderTeX({ tex, label }) {
+    if (!mathJax) return null;
 
-        for (let i = 0; i < aRows; i++) {
-            result[i] = [];
-            for (let j = 0; j < bCols; j++) {
-                result[i][j] = 0;
-                for (let k = 0; k < aCols; k++) {
-                    result[i][j] += a[i][k] * b[k][j];
-                }
-            }
-        }
-        return result;
-    }
-
-    generateNewProblem() {
-        console.log('🎲 Generating new problem...');
-        
-        // Update question number
-        document.getElementById('questionNumber').textContent = `Question ${this.questionNumber}:`;
-        
-        // Generate compatible matrix dimensions
-        this.aRows = this.generateRandomSize();
-        this.aCols = this.generateRandomSize();
-        this.bRows = this.aCols; // Must match for multiplication
-        this.bCols = this.generateRandomSize();
-
-        console.log(`📐 Matrix dimensions: A(${this.aRows}x${this.aCols}) × B(${this.bRows}x${this.bCols}) = Result(${this.aRows}x${this.bCols})`);
-
-        // Generate random matrices
-        this.matrixA = this.generateRandomMatrix(this.aRows, this.aCols);
-        this.matrixB = this.generateRandomMatrix(this.bRows, this.bCols);
-        this.correctResult = this.multiplyMatrices(this.matrixA, this.matrixB);
-
-        console.log('📊 Matrix A:', this.matrixA);
-        console.log('📊 Matrix B:', this.matrixB);
-        console.log('🎯 Correct result:', this.correctResult);
-
-        // Render input matrix first (most important)
-        this.renderInputMatrix('resultMatrix', this.aRows, this.bCols);
-        
-        // Then render LaTeX matrices (nice to have)
-        setTimeout(() => {
-            this.renderMatrixLatex('matrixA', this.matrixA);
-            this.renderMatrixLatex('matrixB', this.matrixB);
-        }, 100);
-
-        // Clear feedback and reset state
-        this.clearFeedback();
-        this.allFieldsFilled = false;
-        
-        console.log('✅ Problem generation complete');
-    }
-
-    matrixToLatex(matrix) {
-        let latex = '$$\\begin{bmatrix}';
-        matrix.forEach((row, rowIndex) => {
-            row.forEach((value, colIndex) => {
-                latex += value;
-                if (colIndex < row.length - 1) {
-                    latex += ' & ';
-                }
-            });
-            if (rowIndex < matrix.length - 1) {
-                latex += ' \\\\ ';
-            }
-        });
-        latex += '\\end{bmatrix}$$';
-        return latex;
-    }
-
-    renderMatrixLatex(containerId, matrix) {
-        const container = document.getElementById(containerId);
-        if (!container) {
-            console.error(`❌ Container ${containerId} not found`);
-            return;
-        }
-        
-        const latex = this.matrixToLatex(matrix);
-        console.log(`🔢 Rendering LaTeX for ${containerId}:`, latex);
-        container.innerHTML = latex;
-        
-        // Try to render with MathJax if available
-        if (window.MathJax) {
-            try {
-                if (MathJax.typeset) {
-                    MathJax.typeset([container]);
-                    console.log(`✅ MathJax.typeset succeeded for ${containerId}`);
-                } else if (MathJax.typesetPromise) {
-                    MathJax.typesetPromise([container]).then(() => {
-                        console.log(`✅ MathJax.typesetPromise succeeded for ${containerId}`);
-                    }).catch((err) => {
-                        console.log(`❌ MathJax.typesetPromise failed for ${containerId}:`, err.message);
-                    });
-                } else {
-                    console.log(`⚠️ MathJax methods not available for ${containerId}`);
-                }
-            } catch (e) {
-                console.log(`❌ MathJax error for ${containerId}:`, e.message);
-            }
-        } else {
-            console.log(`⚠️ MathJax not loaded for ${containerId}`);
-        }
-    }
-
-    renderInputMatrix(containerId, rows, cols) {
-        console.log(`🔤 Rendering input matrix ${containerId} with dimensions ${rows}x${cols}`);
-        const container = document.getElementById(containerId);
-        if (!container) {
-            console.error(`❌ Container ${containerId} not found`);
-            return;
-        }
-        
-        container.innerHTML = '';
-
-        const matrixDiv = document.createElement('div');
-        matrixDiv.className = 'matrix';
-
-        for (let rowIndex = 0; rowIndex < rows; rowIndex++) {
-            const rowDiv = document.createElement('div');
-            rowDiv.className = 'matrix-row';
-
-            for (let colIndex = 0; colIndex < cols; colIndex++) {
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.className = 'matrix-cell';
-                input.value = '';
-                
-                input.addEventListener('input', this.handleInput.bind(this));
-                input.addEventListener('keydown', (e) => this.handleKeydown(e, rowIndex, colIndex, rows, cols));
-
-                input.dataset.row = rowIndex;
-                input.dataset.col = colIndex;
-                input.dataset.matrixId = containerId;
-
-                rowDiv.appendChild(input);
-                console.log(`   Created input at [${rowIndex}][${colIndex}]`);
-            }
-
-            matrixDiv.appendChild(rowDiv);
-        }
-
-        container.appendChild(matrixDiv);
-        console.log(`✅ Input matrix rendered with ${rows * cols} fields`);
-        
-        // Verify the inputs were actually added
-        const verifyInputs = container.querySelectorAll('input.matrix-cell');
-        console.log(`🔍 Verification: Found ${verifyInputs.length} input elements in container`);
-    }
-
-    handleInput(event) {
-        const input = event.target;
-        // Only allow numbers and negative sign
-        const value = input.value.replace(/[^-0-9]/g, '');
-        if (input.value !== value) {
-            input.value = value;
-        }
-        
-        // Check if all fields are filled
-        this.checkAllFieldsFilled();
-    }
-
-    checkAllFieldsFilled() {
-        const inputs = document.querySelectorAll('#resultMatrix .matrix-cell');
-        const allFilled = Array.from(inputs).every(input => input.value.trim() !== '');
-        
-        if (allFilled && !this.allFieldsFilled) {
-            this.allFieldsFilled = true;
-            console.log('🎉 All fields filled, checking answer...');
-            // Small delay to allow user to see they've filled everything
-            setTimeout(() => {
-                this.checkAnswer();
-            }, 300);
-        } else if (!allFilled) {
-            this.allFieldsFilled = false;
-        }
-    }
-
-    handleKeydown(event, row, col, totalRows, totalCols) {
-        const key = event.key;
-        
-        if (key === 'Tab') {
-            event.preventDefault();
-            this.navigateToNextCell(row, col, totalRows, totalCols, event.shiftKey);
-        } else if (key === 'Enter') {
-            event.preventDefault();
-            // Check if all fields are filled, if so check answer, otherwise navigate
-            if (this.allFieldsFilled) {
-                this.checkAnswer();
-            } else {
-                this.navigateToNextCell(row, col, totalRows, totalCols, false);
-            }
-        } else if (key === 'ArrowUp') {
-            event.preventDefault();
-            this.navigateToCell(Math.max(0, row - 1), col);
-        } else if (key === 'ArrowDown') {
-            event.preventDefault();
-            this.navigateToCell(Math.min(totalRows - 1, row + 1), col);
-        } else if (key === 'ArrowLeft') {
-            event.preventDefault();
-            this.navigateToCell(row, Math.max(0, col - 1));
-        } else if (key === 'ArrowRight') {
-            event.preventDefault();
-            this.navigateToCell(row, Math.min(totalCols - 1, col + 1));
-        }
-    }
-
-    navigateToNextCell(currentRow, currentCol, totalRows, totalCols, reverse = false) {
-        let nextRow, nextCol;
-
-        if (reverse) {
-            // Navigate backwards
-            if (currentCol > 0) {
-                nextRow = currentRow;
-                nextCol = currentCol - 1;
-            } else if (currentRow > 0) {
-                nextRow = currentRow - 1;
-                nextCol = totalCols - 1;
-            } else {
-                return; // Already at first cell
-            }
-        } else {
-            // Navigate forwards
-            if (currentCol < totalCols - 1) {
-                nextRow = currentRow;
-                nextCol = currentCol + 1;
-            } else if (currentRow < totalRows - 1) {
-                nextRow = currentRow + 1;
-                nextCol = 0;
-            } else {
-                return; // Already at last cell
-            }
-        }
-
-        this.navigateToCell(nextRow, nextCol);
-    }
-
-    navigateToCell(row, col) {
-        const cell = document.querySelector(`input[data-matrix-id="resultMatrix"][data-row="${row}"][data-col="${col}"]`);
-        if (cell) {
-            cell.focus();
-            cell.select();
-        }
-    }
-
-    getUserMatrix() {
-        const inputs = document.querySelectorAll('#resultMatrix .matrix-cell');
-        const matrix = [];
-        
-        inputs.forEach(input => {
-            const row = parseInt(input.dataset.row);
-            const col = parseInt(input.dataset.col);
-            
-            if (!matrix[row]) {
-                matrix[row] = [];
-            }
-            
-            const value = input.value.trim();
-            matrix[row][col] = value === '' ? null : parseInt(value);
-        });
-        
-        return matrix;
-    }
-
-    checkAnswer() {
-        console.log('🔍 Checking answer...');
-        const userMatrix = this.getUserMatrix();
-        console.log('👤 User matrix:', userMatrix);
-        let isCorrect = true;
-        let hasEmpty = false;
-
-        // Check each cell
-        const inputs = document.querySelectorAll('#resultMatrix .matrix-cell');
-        inputs.forEach(input => {
-            const row = parseInt(input.dataset.row);
-            const col = parseInt(input.dataset.col);
-            const userValue = userMatrix[row][col];
-            const correctValue = this.correctResult[row][col];
-
-            // Reset classes
-            input.classList.remove('correct', 'incorrect');
-
-            if (userValue === null) {
-                hasEmpty = true;
-                input.classList.add('incorrect');
-                isCorrect = false;
-            } else if (userValue === correctValue) {
-                input.classList.add('correct');
-            } else {
-                input.classList.add('incorrect');
-                isCorrect = false;
-            }
-        });
-
-        // Show feedback
-        if (hasEmpty) {
-            this.showFeedback('Please fill in all cells.', 'error');
-        } else if (isCorrect) {
-            this.showFeedback('🎉 Correct! Press Space for the next question.', 'success');
-            // Increment question number for next problem
-            this.questionNumber++;
-        } else {
-            this.showFeedback('Some answers are incorrect. Try again!', 'error');
-        }
-    }
-
-    showFeedback(message, type) {
-        const feedback = document.getElementById('feedback');
-        feedback.textContent = message;
-        feedback.className = `feedback ${type}`;
-        feedback.style.display = 'block';
-    }
-
-    clearFeedback() {
-        const feedback = document.getElementById('feedback');
-        feedback.style.display = 'none';
-        feedback.className = 'feedback';
+    try {
+        const rendered = mathJax.tex2svg(tex, { display: true });
+        const svg = rendered.querySelector('svg');
+        if (!svg || svg.querySelector('[data-mml-node="merror"]')) return null;
+        svg.removeAttribute('aria-hidden');
+        svg.setAttribute('aria-label', label);
+        return svg;
+    } catch (error) {
+        console.warn(error);
+        return null;
     }
 }
 
-// Initialize the application when the DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('📄 DOM loaded, starting application...');
-    new MatrixMultiplicationPractice();
-}); 
+function renderEquation(notation) {
+    const svg = renderTeX(notation);
+    equation.dataset.tex = notation.tex;
+    if (svg) equation.replaceChildren(svg);
+    else equation.innerHTML = '<math display="block"><mrow>' + notation.mathml + '</mrow></math>';
+    problem.scrollLeft = 0;
+}
+
+async function enableTeX() {
+    const renderer = window.MathJax;
+    await renderer.startup.promise;
+    if (!mathJax && typeof renderer.tex2svg === 'function') {
+        mathJax = renderer;
+        const svg = renderTeX(currentProblem.notation);
+        if (!svg) return;
+        equation.replaceChildren(svg);
+        if (answer.contains(document.activeElement)) {
+            document.activeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    }
+}
+
+function newProblem(focusAnswer = false) {
+    currentProblem = createProblem(exercise.value);
+    solved = false;
+    const { notation, result, matrix, roots, complex } = currentProblem;
+    const grid = document.createElement('div');
+    grid.className = 'answer-grid';
+    grid.style.gridTemplateColumns = 'repeat(' + result[0].length + ', auto)';
+
+    result.forEach((row, rowIndex) => row.forEach((_, columnIndex) => {
+        const field = document.createElement('input');
+        field.type = 'text';
+        field.autocomplete = 'off';
+        field.spellcheck = false;
+        field.setAttribute('autocapitalize', 'off');
+        const label = matrix ? 'Row ' + (rowIndex + 1) + ', column ' + (columnIndex + 1) :
+            roots ? 'Root ' + (columnIndex + 1) : 'Your answer';
+        field.setAttribute('aria-label', label);
+        if (complex) field.setAttribute('aria-describedby', 'format');
+        if (roots && columnIndex > 0) {
+            const comma = document.createElement('span');
+            comma.textContent = ',';
+            comma.setAttribute('aria-hidden', 'true');
+            grid.append(comma);
+        }
+        grid.append(field);
+    }));
+
+    answer.classList.toggle('matrix-answer', Boolean(matrix));
+    answer.classList.toggle('root-answer', Boolean(roots));
+    answer.classList.toggle('complex-answer', complex);
+    answer.replaceChildren(grid);
+    format.textContent = roots ? 'Enter both roots in either order using a+bi form.' :
+        complex ? 'Use a+bi form, such as 2-3i, i, or -4.' : '';
+    feedback.textContent = '';
+    renderEquation(notation);
+
+    if (focusAnswer) {
+        const target = problem.scrollWidth > problem.clientWidth ? problem : grid.firstElementChild;
+        target.focus();
+    }
+}
+
+form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = Array.from(answer.querySelectorAll('input'));
+    const expected = currentProblem.result.flat();
+    let empty = 0;
+    let invalid = 0;
+    let correct = 0;
+
+    fields.forEach((field, index) => {
+        const value = parseNumber(field.value, currentProblem.complex);
+        const matchesValue = ([real, imaginary]) => value && value[0] === real && value[1] === imaginary;
+        const matchIndex = currentProblem.roots ? expected.findIndex(matchesValue) : index;
+        const matches = matchIndex !== -1 && matchesValue(expected[matchIndex]);
+        if (matches && currentProblem.roots) expected.splice(matchIndex, 1);
+        if (!field.value.trim()) empty++;
+        else if (!value) invalid++;
+        if (matches) correct++;
+
+        field.classList.toggle('correct', Boolean(matches));
+        if (matches) field.removeAttribute('aria-invalid');
+        else field.setAttribute('aria-invalid', 'true');
+    });
+
+    solved = correct === fields.length;
+    if (empty) feedback.textContent = 'Fill in every answer field.';
+    else if (invalid) feedback.textContent = currentProblem.complex ? 'Use a+bi form for each answer.' : 'Enter a whole number in each field.';
+    else if (solved) feedback.textContent = 'Correct. Press Enter for the next problem.';
+    else if (fields.length === 1) feedback.textContent = 'Try again.';
+    else feedback.textContent = correct + ' of ' + fields.length + ' entries correct.';
+
+    if (!answer.contains(document.activeElement)) {
+        (fields.find(field => field.hasAttribute('aria-invalid')) ?? fields[0]).focus();
+    }
+});
+
+answer.addEventListener('input', event => {
+    solved = false;
+    event.target.removeAttribute('aria-invalid');
+    event.target.classList.remove('correct');
+    feedback.textContent = '';
+});
+
+answer.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (solved) newProblem(true);
+    else form.requestSubmit();
+});
+
+exercise.addEventListener('change', () => newProblem());
+document.getElementById('next').addEventListener('click', () => newProblem(true));
+document.addEventListener('keydown', event => {
+    if (event.code !== 'Space' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest('button, select, textarea, a, [contenteditable]')) return;
+    event.preventDefault();
+    if (!event.repeat) newProblem(true);
+});
+
+newProblem();
+answer.querySelector('input').focus();
+document.getElementById('mathjax').addEventListener('load', () => enableTeX().catch(console.warn));
+if (window.MathJax.startup.promise) enableTeX().catch(console.warn);
